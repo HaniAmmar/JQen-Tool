@@ -11,25 +11,11 @@ var X,V,T,U,Y,fa={d:()=>H(""),c:()=>{L=!1;M=0},a:(a,b)=>{O.has(a)&&(clearTimeout
 Z=await (async function(){function a(c){c=Z=c.exports;Module._JQenRender=c.h;X=c.i;V=c.j;T=c.k;U=c.l;Y=c.f;c=Y.buffer;R=new Int8Array(c);P=new Uint8Array(c);return Z}var b={a:fa},d=Module.instantiateWasm;if(d)return new Promise(c=>{d(b,e=>c(a(e)))});I??=Module.locateFile?Module.locateFile("JQen.wasm",v):v+"JQen.wasm";return function(c){return a(c.instance)}(await ca(b))}());
 await (async function(){D();var a=Module.setStatus;a&&(a("Running..."),await new Promise(b=>setTimeout(b,1)),setTimeout(a,1,""));A||(Z.g(),Module.onRuntimeInitialized?.(),F())}());
 ;return Module}})();if(typeof exports==="object"&&typeof module==="object"){module.exports=JQenModule;module.exports.default=JQenModule}else if(typeof define==="function"&&define["amd"])define([],()=>JQenModule);
-const LoadJQenRender = () => {
-    return JQenModule().then((i) => {
-        i.JQenRender = i.cwrap(
-            "JQenRender",
-            "string",
-            ["string", "number", "string", "number", "string", "number"]
-        );
-
-        const utf8Length = (str) => i.lengthBytesUTF8(str);
-
-        return (a, b, c = "") => {
-            return i.JQenRender(
-                a,
-                utf8Length(a),
-                b,
-                utf8Length(b),
-                c,
-                utf8Length(c)
-            );
-        };
-    });
-};
+let JQenRenderer = null;
+const LoadJQenRender = () => (JQenRenderer ??= JQenModule().then((i) => {
+    const render = i.cwrap("JQenRender", "string",
+        ["string", "number", "string", "number", "string", "number"]);
+    const l = i.lengthBytesUTF8;
+    return (t, d, n = "") =>
+        render(t, l(t), d, l(d), n, l(n));
+}));
